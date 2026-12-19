@@ -33,7 +33,7 @@ def model_hazirla():
 
 pipeline, feature_columns = model_hazirla()
 
-st.title("Ar-Ge Proje Hibe Destek Kabul Tahmini")
+st.title("Ar-Ge Proje Hibe Kabul Durumu Tahmin Uygulaması")
 st.caption("Model: LDA (1 Bileşen) + AdaBoost (100) | 15 Katlı CV F1: 0.6602 ± 0.0262")
 st.subheader("Proje ve Ekip Bilgileri")
 
