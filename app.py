@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.ensemble import AdaBoostClassifier
 from sklearn.pipeline import Pipeline
@@ -35,7 +36,7 @@ def model_hazirla():
 pipeline, feature_columns = model_hazirla()
 
 st.title("Ar-Ge Proje Hibe Kabul Durumu Tahmin Uygulaması")
-st.caption("Model: LDA (1 Bileşen) + AdaBoost (100) | 15 Katlı CV F1: 0.6602 ± 0.0262")
+st.caption("Model: LDA (1 Bileşen) + AdaBoost (100) [Kalibreli] | 15 Katlı CV F1: 0.6602 ± 0.0262")
 st.subheader("Proje ve Ekip Bilgileri")
 
 col1, col2 = st.columns(2)
@@ -70,8 +71,9 @@ if st.button("Hibe Durumunu Tahmin Et", type="primary"):
     }
     input_df = pd.DataFrame([girdi]).reindex(columns=feature_columns, fill_value=0.0)
 
-    scaled_val = pipeline.named_steps["scaler"].transform(input_df)
-    ld1_val = pipeline.named_steps["lda"].transform(scaled_val)[0][0]
+    fitted_pipe = pipeline.calibrated_classifiers_[0].estimator
+    scaled_val = fitted_pipe.named_steps["scaler"].transform(input_df)
+    ld1_val = fitted_pipe.named_steps["lda"].transform(scaled_val)[0][0]
     pred = int(pipeline.predict(input_df)[0])
     prob_kabul = float(pipeline.predict_proba(input_df)[0][1])
 
