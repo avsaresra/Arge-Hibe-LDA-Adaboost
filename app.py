@@ -23,11 +23,12 @@ def model_hazirla():
     X = df.drop("Grant_Status", axis=1).astype(float)
     y = df["Grant_Status"].astype(int)
 
-    pipeline = Pipeline([
+    base_pipeline = Pipeline([
         ("scaler", StandardScaler()),
         ("lda", LinearDiscriminantAnalysis(n_components=1)),
         ("adaboost", AdaBoostClassifier(n_estimators=100, random_state=42)),
     ])
+    pipeline = CalibratedClassifierCV(base_pipeline, method="sigmoid", cv=5)
     pipeline.fit(X, y)
     return pipeline, list(X.columns)
 
